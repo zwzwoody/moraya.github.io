@@ -5,7 +5,8 @@ tags:
   - 测试
   - AI
   - Allure
-categories: 测试技术
+categories: 测试开发
+description: 结合 Allure 报告与 AI 日志分析，定位自动化测试失败的原因。
 ---
 ### **1. 背景：**
 

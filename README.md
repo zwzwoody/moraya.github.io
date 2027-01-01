@@ -55,7 +55,7 @@ published: false
 ```
 
 1. 将示例中的配图放在 `source/_posts/接口测试入门/response.png`。文章目录支持相对 PNG 引用。其他公共资源可放在 `public/images/`，通过 `/images/文件名` 引用。
-2. 分类可选「AI 与智能测试」「测试开发」「工程实践」「面试知识库」「成长随笔」。新文章未指定有效分类时归入「工程实践」。
+2. 分类必须是「AI 与算法评测」「测试开发」「工程实践」「面试知识库」「成长随笔」之一，未指定或无效分类会导致构建失败。
 3. 草稿设为 `published: false`。准备发布时改为 `true` 或移除该字段，运行 `npm test` 和 `npm run preview` 检查效果。
 4. 文章地址由日期和文件名决定。更新标题不会改变地址。改名或更改日期前，请检查旧链接的兼容性。
 
@@ -97,7 +97,7 @@ npm run preview
 | 路径 | 职责 |
 | --- | --- |
 | [src/pages](src/pages) | 首页、文章、配图、归档和新闻路由 |
-| [src/posts.js](src/posts.js) | 文章元数据、草稿过滤、分类映射和阅读时长 |
+| [src/posts.js](src/posts.js) | 文章元数据、草稿过滤、分类读取和阅读时长 |
 | [src/catalog.js](src/catalog.js) | 归档、标签和分类路径 |
 | [src/news.js](src/news.js) | 解析日报、过滤链接和加载本地快照 |
 | [src/style.css](src/style.css) | 配色、排版、响应式布局与动画 |

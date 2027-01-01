@@ -2,11 +2,12 @@
 title: Python刷题语法速查手册AI
 date: 2026-03-13 09:51:43
 tags:
-  - python
+  - Python
   - 算法
-categories:
-  - 测开
-description: 速查手册
+  - 刷题
+  - 面试
+categories: 面试知识库
+description: 整理刷题时常用的 Python 语法和数据结构，方便随时查阅。
 ---
 
 > 互联网企业技术面试 · LeetCode 知识点全覆盖

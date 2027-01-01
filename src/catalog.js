@@ -35,8 +35,5 @@ export function routes(){
     add('archives','page/2','第 2 页',posts.slice(10,20))
     add('page','2','第 2 页',posts.slice(10,20))
   }
-  for(const name of unique(posts.flatMap(p=>p.originalCategories))){
-    if(!categories.includes(name)) add('categories',name,'原分类 · '+name,posts.filter(p=>p.originalCategories.includes(name)))
-  }
   return result
 }

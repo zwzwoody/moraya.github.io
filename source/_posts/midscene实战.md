@@ -7,7 +7,8 @@ tags:
   - 自动化测试
   - Selenium
 categories:
-  - 技术实践
+  - 测试开发
+description: 用自然语言描述操作和断言，体验 AI 驱动的 UI 自动化测试。
 ---
 ## 写在前面
 

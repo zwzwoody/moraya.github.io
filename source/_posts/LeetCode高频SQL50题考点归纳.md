@@ -7,7 +7,7 @@ tags:
   - 刷题
   - 面试
 categories:
-  - 技术实践
+  - 面试知识库
 description: 系统整理 LeetCode「SQL 50 题」七大题型的核心考点、解题套路与高频模板，帮助你快速掌握 SQL 刷题精髓。
 ---
 

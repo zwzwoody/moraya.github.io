@@ -8,7 +8,7 @@ tags:
   - 数据库
   - 速查手册
 categories:
-  - 技术实践
+  - 面试知识库
 description: 覆盖互联网企业高频 SQL 面试考点，包含窗口函数、分组聚合、JOIN、CTE、TopN、性能优化等实战速查内容。
 ---
 
