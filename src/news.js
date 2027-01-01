@@ -32,7 +32,8 @@ export function parseReport(html,date){
   return {date,generated,groups}
 }
 const report=process.env.TRENDRADAR_REPORT
-if(!report && process.env.PUBLISH_SITE==='true') throw Error('发布需要提供 TRENDRADAR_REPORT')
+const snapshot=process.env.NEWS_SNAPSHOT
+if(!report && !snapshot && process.env.PUBLISH_SITE==='true') throw Error('发布需要提供 TRENDRADAR_REPORT 或 NEWS_SNAPSHOT')
 export const {date,generated,groups}=report
   ? parseReport(readFileSync(report,'utf8'),process.env.TRENDRADAR_DATE)
-  : JSON.parse(readFileSync('data/news.json','utf8'))
+  : JSON.parse(readFileSync(snapshot || 'data/news.json','utf8'))

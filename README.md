@@ -2,7 +2,7 @@
 
 [AlanW Mountain](https://alanw.store/) 是一个中文技术博客，记录 AI 产品测试、自动化测试、工程实践和面试笔记。读者可以从首页搜索文章，也可以按月份、分类和标签查阅。每日热点聚合多个技术社区和资讯平台的新闻，并保留原文链接。
 
-项目使用 Astro 5 在构建时生成静态页面，通过 GitHub Pages 托管。博客仓库中的一条 GitHub Actions 工作流负责运行 TrendRadar、验证数据、构建站点和发布，无需自建服务器。
+项目使用 Astro 5 在构建时生成静态页面，通过 GitHub Pages 托管。博客仓库中的两条 GitHub Actions 工作流分别负责新闻采集与站点发布，无需自建服务器。
 
 ## 快速开始
 
@@ -31,7 +31,7 @@ npm run dev
 | `/年/月/日/文件名/` | Markdown 正文、桌面目录、阅读进度、Shiki 语法高亮、代码复制和相关内容 |
 | `/archives/` | 时间轴、年月归档和范围内搜索 |
 | `/categories/`、`/tags/` | 分类与标签索引、文章计数和筛选 |
-| `/daily-news/` | 新闻来源卡片、关键词过滤、展开和收起 |
+| `/daily-news/` | 来源筛选、关键词搜索，桌面端等高卡片独立滚动，手机端展开和收起 |
 
 Astro 在构建阶段读取文件，浏览器端使用原生 JavaScript 处理交互。主题与列表偏好保存在浏览器本地。正式域名下的发布版本接入不蒜子访问统计。普通本地构建带有 `noindex` 标记，发布工作流会移除该标记。
 
@@ -61,19 +61,15 @@ published: false
 
 ## 每日热点与发布
 
-[Astro Pages 工作流](.github/workflows/pages.yml) 在推送到 `main`、手动触发或每天北京时间 **08:17**（UTC 00:17）时运行。定时任务可能排队，页面显示实际报告生成时间。
+| 触发条件 | 采集新闻 | 构建并发布 |
+| --- | --- | --- |
+| 合并或推送到 `main`，手动运行 [Astro Pages](.github/workflows/pages.yml)（main 分支） | 否 | 使用最近成功的新闻快照 |
+| 北京时间每天 **08:17**（可能排队），或在 `main` 手动运行 [Collect daily news](.github/workflows/news.yml) | 是 | 采集与校验成功后自动触发 Astro Pages |
 
-```mermaid
-flowchart LR
-  A[定时或推送触发] --> B[Python 运行 TrendRadar]
-  B --> C[传递 daily.html]
-  C --> D[Astro 解析与构建]
-  D --> E[站内检查与模块测试]
-  E --> F[GitHub Pages 发布 dist]
-```
+采集工作流用 Python 3.10 运行 [TrendRadar](https://github.com/zwzwoody/trendradar) 的固定提交，使用本地存储，关闭通知、AI 分析和翻译。升级爬虫时修改 `news.yml` 中的 `ref`。解析器核对北京时间当天的报告日期，提取来源、标题和 HTTP(S) 链接，按来源去重。无有效条目时采集失败，不触发发布。
 
-- **采集**。工作流读取 [TrendRadar](https://github.com/zwzwoody/trendradar) 的固定提交，使用 Python 3.10 和本地存储。运行前清除工作副本内的旧日报，关闭通知、AI 分析和翻译。更新爬虫或采集配置时，需同步调整工作流中的 `ref`。
-- **构建**。工作流通过临时产物传递报告。解析器只提取来源、标题和 HTTP(S) 链接，按来源去重。报告日期不匹配、文件缺失或没有有效新闻时停止发布。每次执行使用独立环境，数据库不会跨次累积。
+校验通过的 `news.json` 作为 GitHub Actions 产物 `validated-news` 保存 90 天。发布工作流通过只读权限查找 `main` 最近成功的采集结果，按快照原始日期展示。首次运行或产物过期时使用 [仓库快照](data/news.json)，页面标注“历史快照”。查询或下载接口报错时停止本次发布。快照无需提交到主分支。
+
 - **部署**。将仓库的 Settings → Pages → Source 设为 GitHub Actions，确认自定义域名与 [public/CNAME](public/CNAME) 一致。只有 `main` 可以部署。整个流程不需要跨仓库写入令牌，也无需运行 TrendRadar 仓库的签到工作流。
 
 ### 本地验证真实日报
@@ -92,7 +88,7 @@ npm run preview
 
 ### 常见问题
 
-- **热点停留在旧日期**。先查看 GitHub Actions 中最近一次 Astro Pages 运行的 `news` 和 `build` 日志。采集或校验失败会保留上一次成功部署的站点，也会阻止同次文章更新发布。修复后可在 Actions 中手动重跑。
+- **热点停留在旧日期**。检查 Collect daily news 的采集和校验日志，再查看 Astro Pages 的快照下载及构建日志。采集失败不影响后续文章发布。需要立即刷新时手动运行 Collect daily news。
 - **定时任务长时间没有执行**。检查默认分支的工作流状态。公开仓库连续 60 天没有活动时，GitHub 可能自动停用定时任务，详见 [GitHub 调度说明](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)。
 - **历史地址检查失败**。检查 [路径基线](scripts/routes.json) 中的条目及相应路由。优先保留旧地址或补兼容页。
 

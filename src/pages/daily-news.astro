@@ -11,7 +11,7 @@ const total=groups.reduce((sum,g)=>sum+g.items.length,0)
 <Page title="每日热点">
 <main class="wrap">
   <section class="hero" style={{backgroundImage:'linear-gradient(90deg,#081431ee,transparent),url('+hero.src+')'}}>
-    <div>TrendRadar　/　{process.env.TRENDRADAR_REPORT?'日报':'历史快照'}</div>
+    <div>TrendRadar　/　{process.env.TRENDRADAR_REPORT || process.env.NEWS_SNAPSHOT==='report/news.json'?'日报':'历史快照'}</div>
     <h1>每日热点</h1>
     <p>{date}　·　{groups.length} 个来源　·　{total} 条可读新闻</p>
   </section>
@@ -23,7 +23,7 @@ const total=groups.reduce((sum,g)=>sum+g.items.length,0)
   <div class="sources">
     {groups.map((group,i)=><section class="source" style={'--color:'+['#ff9188','#9cbcff','#88dce9','#efae79','#8cd9aa','#e9c689','#bfaaff','#bbcbdf'][i%8]}>
       <h3><i></i>{group.name}<small>{group.items.length} 条</small></h3>
-      <ol>{group.items.map(({title,href},n)=><li><a href={href} target="_blank" rel="noopener noreferrer">
+      <ol aria-label={group.name+'热点'}>{group.items.map(({title,href},n)=><li><a href={href} target="_blank" rel="noopener noreferrer">
         <span>{String(n+1).padStart(2,'0')}</span><div>{title}</div><Arrow size={16}/>
       </a></li>)}</ol>
       {group.items.length>4 && <button aria-expanded="false">展开全部 {group.items.length} 条 ↓</button>}
@@ -37,6 +37,7 @@ const total=groups.reduce((sum,g)=>sum+g.items.length,0)
   const buttons=[...document.querySelectorAll<HTMLButtonElement>('.filters button')]
   const sections=[...document.querySelectorAll<HTMLElement>('.source')]
   const input=document.querySelector('input')
+  const mobile=window.matchMedia('(max-width:820px)')
   let active=0
   function render(){
     const term=input.value.trim().toLowerCase()
@@ -46,7 +47,8 @@ const total=groups.reduce((sum,g)=>sum+g.items.length,0)
       const show=active===0 || active===i+1
       const rows=[...section.querySelectorAll('li')]
       const expand=section.querySelector('button')
-      const full=!!term || active!==0 || expand?.getAttribute('aria-expanded')==='true'
+      const collapsible=mobile.matches && !term && active===0
+      const full=!collapsible || expand?.getAttribute('aria-expanded')==='true'
       let matches=0
       rows.forEach(row=>{
         const match=show && (buttons[i+1].textContent+' '+row.querySelector('div').textContent).toLowerCase().includes(term)
@@ -55,7 +57,10 @@ const total=groups.reduce((sum,g)=>sum+g.items.length,0)
       })
       section.hidden=!matches
       section.querySelector('small').textContent=matches+' 条'
-      if(expand) expand.hidden=!!term || active!==0
+      if(expand) expand.hidden=!collapsible
+      const list=section.querySelector('ol')
+      list.scrollTop=0
+      list.tabIndex=mobile.matches ? -1 : 0
       total+=matches
     })
     document.querySelector('h2 small').textContent=total+' 条'
@@ -73,6 +78,7 @@ const total=groups.reduce((sum,g)=>sum+g.items.length,0)
   })
   buttons.forEach((button,i)=>button.onclick=()=>{active=i;render()})
   input.oninput=render
+  mobile.addEventListener('change',render)
   document.querySelector<HTMLButtonElement>('#empty button').onclick=()=>{input.value='';active=0;render()}
   render()
 </script>
@@ -83,19 +89,25 @@ h1{font-size:40px;letter-spacing:1px;margin:14px 0}
 .bar{margin-top:36px}
 label{display:flex;align-items:center;gap:9px;background:var(--panel);border:1px solid var(--edge);padding:10px 15px;border-radius:12px;color:var(--muted)}
 label:focus-within{border-color:var(--accent)}
-.sources{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;align-items:start}
-.source{padding:20px 24px;background:var(--panel);border:1px solid var(--edge);border-radius:16px}
+.sources{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;align-items:stretch}
+.source{display:flex;flex-direction:column;padding:20px 24px;background:var(--panel);border:1px solid var(--edge);border-radius:16px}
 
 .sources:not(:has(.source:not([hidden]) ~ .source:not([hidden]))){grid-template-columns:1fr}
 h3{display:flex;gap:12px;align-items:center;margin:0 0 12px}
 i{background:var(--color);width:5px;height:19px;border-radius:6px}
 small{margin-left:auto}
-ol{margin:0;padding:0;list-style:none}
+ol{flex-grow:1;margin:0;padding:0;list-style:none}
 li a{display:grid;grid-template-columns:24px 1fr 18px;align-items:baseline;gap:10px;padding:15px 0;border-top:1px solid var(--edge);line-height:1.65;overflow-wrap:anywhere}
 li a:hover,.source button{color:var(--accent)}
 li span{font-weight:800;color:var(--muted)}
 li:nth-child(-n+3) span{color:var(--color)}
 .source button{margin:8px auto 0;font-size:14px}
 .note{font-size:13px;color:var(--muted);margin-top:26px}
+@media(width > 820px){
+  .source{height:clamp(360px,50vh,460px)}
+  .source button{display:none}
+  ol{min-height:0;overflow-y:auto;scrollbar-gutter:stable;scrollbar-width:thin;padding-right:8px}
+  ol:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+}
 @media(max-width:820px){.sources{grid-template-columns:1fr}.hero{padding:24px 16px}.hero p{font-size:13px}.bar{display:grid;grid-template-columns:1fr}.source{padding:18px}.filters button{padding:7px 11px}}
 </style>

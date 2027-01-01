@@ -1,82 +1,62 @@
-# Collect, build and deploy in one workflow.
 name: Astro Pages
 on:
   push:
     branches: [main]
   workflow_dispatch:
-  schedule:
-    - cron: '17 0 * * *' # Asia/Shanghai 08:17
+  workflow_run:
+    workflows: ['Collect daily news']
+    branches: [main]
+    types: [completed]
 
 permissions:
   contents: read
+  actions: read
 concurrency:
-  group: astro-pages
+  group: astro-pages-${{ github.ref }}-${{ github.event.workflow_run.conclusion || 'success' }}
   cancel-in-progress: false
 
 jobs:
-  news:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          repository: zwzwoody/trendradar
-          ref: 6a11ae0c5427f704c3a25d92d49b1ce23da7b4af
-          persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.10'
-          cache: pip
-      - run: python -m pip install -r requirements.txt
-      - name: Collect today's report in a clean runner
-        env:
-          TZ: Asia/Shanghai
-          STORAGE_BACKEND: local
-        run: |
-          python - <<'PY'
-          from pathlib import Path
-          import yaml
-          path = Path('config/config.yaml')
-          config = yaml.safe_load(path.read_text(encoding='utf8'))
-          config['notification']['enabled'] = False
-          config['ai_analysis']['enabled'] = False
-          config['ai_translation']['enabled'] = False
-          path.write_text(yaml.safe_dump(config, allow_unicode=True), encoding='utf8')
-          Path('output/html/latest/daily.html').unlink(missing_ok=True)
-          PY
-          python -m trendradar
-          test -s output/html/latest/daily.html
-      - uses: actions/upload-artifact@v4
-        with:
-          name: daily-report
-          path: output/html/latest/daily.html
-          if-no-files-found: error
-          retention-days: 1
   build:
-    needs: news
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.ref }}
           persist-credentials: false
-      - uses: actions/download-artifact@v4
-        with:
-          name: daily-report
-          path: report
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: npm
           cache-dependency-path: package-lock.json
       - run: npm ci
+      - name: Locate the latest successful main snapshot
+        id: snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run_id=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/news.yml/runs?branch=main&status=success&per_page=1" --jq '.workflow_runs[0].id // empty')
+          if [[ -n "$run_id" ]]; then
+            artifact=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/artifacts" --jq '.artifacts[] | select(.name == "validated-news" and .expired == false) | .id')
+            if [[ -n "$artifact" ]]; then
+              echo "run_id=$run_id" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+          echo "::warning::No available news artifact. Using the committed data/news.json snapshot."
+      - uses: actions/download-artifact@v4
+        if: steps.snapshot.outputs.run_id != ''
+        with:
+          name: validated-news
+          path: report
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.snapshot.outputs.run_id }}
       - name: Build and check internal links
         env:
           PUBLISH_SITE: 'true'
-          TRENDRADAR_REPORT: report/daily.html
-        run: |
-          export TRENDRADAR_DATE="$(TZ=Asia/Shanghai date +%F)"
-          npm test
+          NEWS_SNAPSHOT: ${{ steps.snapshot.outputs.run_id && 'report/news.json' || 'data/news.json' }}
+        run: npm test
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
