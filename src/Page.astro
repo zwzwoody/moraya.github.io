@@ -12,6 +12,9 @@ import SunMoon from 'lucide-astro/SunMoon'
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 {process.env.PUBLISH_SITE!=='true' && <meta name="robots" content="noindex"/>}
 <title>{Astro.props.title} · AlanW Mountain</title>
+<link rel="icon" href="/favicon.ico" sizes="any" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 <script is:inline>if(localStorage.getItem('mountain-theme')==='light')document.documentElement.classList.add('light')</script>
 </head>
 <body>
