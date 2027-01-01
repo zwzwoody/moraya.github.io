@@ -40,7 +40,8 @@
       "Bash(grep:*)",
       "Bash(ls -la *.tmp *.temp)",
       "Bash(ls -la *.html *.py)",
-      "WebFetch(domain:raw.githubusercontent.com)"
+      "WebFetch(domain:raw.githubusercontent.com)",
+      "Bash(gh run:*)"
     ]
   }
 }

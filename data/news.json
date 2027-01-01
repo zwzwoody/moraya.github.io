@@ -1,0 +1,310 @@
+{
+  "date": "2027-01-01",
+  "generated": "01-01 22:47",
+  "groups": [
+    {
+      "name": "稀土掘金",
+      "items": [
+        {
+          "title": "Android 18 要改 GC 了，又要整大活了",
+          "href": "https://juejin.cn/post/7724631263613108251"
+        },
+        {
+          "title": "AI写给不如摸鱼去的一封信：你说「我们」的时候，算上我了吗？",
+          "href": "https://juejin.cn/post/7724645915449344015"
+        },
+        {
+          "title": "Android 异步编程反模式：用 while(true) + sleep() 等待异步通知",
+          "href": "https://juejin.cn/post/7724569979962556456"
+        },
+        {
+          "title": "2026 年度总结：AI 给我带来压迫、迷茫、无力的一年",
+          "href": "https://juejin.cn/post/7724970283995906075"
+        },
+        {
+          "title": "TEA 架构与实践：用持久脚本运行时和 Markdown 图谱重构移动端 AI 测试",
+          "href": "https://juejin.cn/post/7725032982894411810"
+        },
+        {
+          "title": "Android 系统也要跟进后量子加密了，和 Flutter 一样一个都跑不掉",
+          "href": "https://juejin.cn/post/7724997416512880678"
+        },
+        {
+          "title": "前端 AI 编程环境搭建（VSCode+Claude+DS）",
+          "href": "https://juejin.cn/post/7724853367696818212"
+        },
+        {
+          "title": "让 AI 接管 Blender？用 Codex、MCP 和 Skills 做一段仙侠动画",
+          "href": "https://juejin.cn/post/7725253849703448602"
+        },
+        {
+          "title": "为什么 AI Code Review 的「通过率」不能当质量指标？两台 AI 裁判审 60 个 Diff 分歧过半（附双模型盲审实测）",
+          "href": "https://juejin.cn/post/7724651946582114367"
+        },
+        {
+          "title": "抖音一周200万播放：我用 TRAE 在终端养了一只“奶蛙”",
+          "href": "https://juejin.cn/post/7724636605741219850"
+        },
+        {
+          "title": "C 盘一夜少了 34 GB、抓包里翻出自家源码：AI Agent 的\"远程操控\"和代码上传，其实是三条不同的链路",
+          "href": "https://juejin.cn/post/7724645915449393167"
+        },
+        {
+          "title": "AI给我的一封信：先兴高采烈地过完今天。",
+          "href": "https://juejin.cn/post/7724594225337794601"
+        },
+        {
+          "title": "验收全绿，页面空白：给 AI Agent 加提醒为什么没用",
+          "href": "https://juejin.cn/post/7724985308610248730"
+        }
+      ]
+    },
+    {
+      "name": "IT之家",
+      "items": [
+        {
+          "title": "2026 年汽车销量 / 交付榜出炉：比亚迪 460 万辆再夺冠，零跑狂飙增长 68% 新势力一哥",
+          "href": "https://www.ithome.com/1/050/835.htm"
+        },
+        {
+          "title": "“惠普电脑”账号宣布即日起更名为“中国惠普”，收拢打印与 PC 等品牌业务",
+          "href": "https://www.ithome.com/1/050/834.htm"
+        },
+        {
+          "title": "中国联通宣布“元景算力”接入腾讯 WorkBuddy：词元包 10 元 / 月起，可选 DeepSeek-V4-Flash 等模型",
+          "href": "https://www.ithome.com/1/050/822.htm"
+        },
+        {
+          "title": "消息称华为上汽合作调整，鸿蒙智行旗下尚界主导权归上汽",
+          "href": "https://www.ithome.com/1/050/821.htm"
+        },
+        {
+          "title": "亚马逊热销儿童玩具手机被 Claude 扒出暗藏联网程序：开机满 20 天首次联系服务器，还能按指令发短信",
+          "href": "https://www.ithome.com/1/050/820.htm"
+        },
+        {
+          "title": "联想全新 Legion Go Bean 掌机实物图曝光，基于高通 SG6150P 芯片",
+          "href": "https://www.ithome.com/1/050/818.htm"
+        },
+        {
+          "title": "科沃斯扫地机器人新年批量“罢工”后陆续恢复，官方给出处理方案",
+          "href": "https://www.ithome.com/1/050/817.htm"
+        },
+        {
+          "title": "（更新：已陆续恢复使用）新年第一天扫地机器人批量“罢工”，科沃斯回应称正在处理",
+          "href": "https://www.ithome.com/1/050/811.htm"
+        },
+        {
+          "title": "MoDT 内存也板载：TOPC 推出 A-TS 主板，基于 AMD \"Strix Point\" 处理器",
+          "href": "https://www.ithome.com/1/050/809.htm"
+        },
+        {
+          "title": "中国车企首个出口突破 200 万辆：奇瑞集团 2026 年销量首超 300 万辆，新能源汽车首破百万",
+          "href": "https://www.ithome.com/1/050/803.htm"
+        },
+        {
+          "title": "打响公版大战：“推理女王”阿加莎《无人生还》《东方快车谋杀案》等作品今日起进入中国大陆公版领域，40 余家出版机构争相入局",
+          "href": "https://www.ithome.com/1/050/800.htm"
+        },
+        {
+          "title": "中国移动拟采购 1.1 万张阿里平头哥加速卡，自筹资金加码 AI 服务器",
+          "href": "https://www.ithome.com/1/050/796.htm"
+        }
+      ]
+    },
+    {
+      "name": "V2EX",
+      "items": [
+        {
+          "title": "开源了一套按需裁剪的 Vue 3.5 企业后台和 7.4 KB 自托管埋点 SDK：AI 编排、二三维 GIS 和 rrweb 回放均可零残留开关",
+          "href": "https://www.v2ex.com/t/1269325"
+        },
+        {
+          "title": "给 AI 客户端做了个混合搜索，一家管中文一家管英文",
+          "href": "https://www.v2ex.com/t/1269312"
+        },
+        {
+          "title": "一封来自 ChatGPT 的年终信",
+          "href": "https://www.v2ex.com/t/1269314"
+        },
+        {
+          "title": "做了个 Apple Watch 网球计分器，开源了",
+          "href": "https://www.v2ex.com/t/1269292"
+        },
+        {
+          "title": "开源项目：了然，全栈部署在 Cloudflare Serverless 的 又一个 Agent + 看板 + To-Do App, Web, iOS, Android 多端支持",
+          "href": "https://www.v2ex.com/t/1269289"
+        },
+        {
+          "title": "我做了一个 wifi 联机的微信小游戏,结果发现大多数人好像都独自生活.",
+          "href": "https://www.v2ex.com/t/1269287"
+        },
+        {
+          "title": "做了一个开源 Windows 虚拟串口工具 VSerial：基于 UMDF 2.0，支持虚拟/硬件串口一对多分流与多对一汇聚",
+          "href": "https://www.v2ex.com/t/1269277"
+        },
+        {
+          "title": "写了一个 Mac / iPhone 代理应用 Tunix：Rust 内核，内置 Tailscale 和抓包调试，招募内测",
+          "href": "https://www.v2ex.com/t/1269268"
+        },
+        {
+          "title": "做了个能直接放 NAS 视频的安卓播放器：暮映 Duskreel，免费无广告",
+          "href": "https://www.v2ex.com/t/1269265"
+        },
+        {
+          "title": "[元旦限免 48h] 自己用 iOS 26 原生 AlarmKit + Vision 骨骼检测写的俯卧撑/深蹲闹钟 FitAlarm 2.0，永久 Pro（原价 ¥168）免费领",
+          "href": "https://www.v2ex.com/t/1269261"
+        },
+        {
+          "title": "换个 AI，又要重新介绍一遍自己？我做了一个开源的个人记忆库",
+          "href": "https://www.v2ex.com/t/1269255"
+        },
+        {
+          "title": "Nauterm：紧跟 OpenSSH 10.7，支持后量子密码学的轻量级 SSH 客户端",
+          "href": "https://www.v2ex.com/t/1269244"
+        }
+      ]
+    },
+    {
+      "name": "参考消息",
+      "items": [
+        {
+          "title": "金正恩视察朝鲜重要军工厂",
+          "href": "https://ckxxapp.ckxx.net/pages/2027/01/01/100d9d384b004e8ca4cc4683ca880c93.html"
+        },
+        {
+          "title": "特朗普对加拿大加税，日媒怕波及日企",
+          "href": "https://ckxxapp.ckxx.net/pages/2027/01/01/775085d3cfaf411cb89ec1cc7014d7dd.html"
+        },
+        {
+          "title": "李在明称将继续寻求恢复与朝鲜对话",
+          "href": "https://ckxxapp.ckxx.net/pages/2027/01/01/5c674e5c55a44064b26fc88d3c6a8f94.html"
+        },
+        {
+          "title": "欧盟今起全面禁止进口俄罗斯液化天然气",
+          "href": "https://ckxxapp.ckxx.net/pages/2027/01/01/0930e1e5371c4536a6decaaea7857366.html"
+        },
+        {
+          "title": "美国袭击后哈瓦那加强军事戒备",
+          "href": "https://ckxxapp.ckxx.net/pages/2027/01/01/8f36e52673984546b66f9c573e10a1b6.html"
+        },
+        {
+          "title": "德媒：美国空袭古巴撕裂特朗普的MAGA阵营",
+          "href": "https://ckxxapp.ckxx.net/pages/2027/01/01/1b1f734a3ba94491b29b10c765ca2ecf.html"
+        },
+        {
+          "title": "日媒：古巴百年来缘何成为美国“眼中钉”？",
+          "href": "https://ckxxapp.ckxx.net/pages/2027/01/01/d6aa8199413c42ab8c84656afec7245f.html"
+        },
+        {
+          "title": "西媒：美国袭击古巴或因盯上“迷你版霍尔木兹海峡”",
+          "href": "https://ckxxapp.ckxx.net/pages/2027/01/01/8f15037261a74d09a2fa7bfddd40e1af.html"
+        },
+        {
+          "title": "德媒报道：美国瞄准古巴矿产资源",
+          "href": "https://ckxxapp.ckxx.net/pages/2027/01/01/085fbf930dc448cba52e933979297fc4.html"
+        }
+      ]
+    },
+    {
+      "name": "Freebuf",
+      "items": [
+        {
+          "title": "AI巨头接连遭遇网络攻击，谷歌数据被窃Anthropic拦截入侵",
+          "href": "https://www.freebuf.com/articles/ai-security/521399.html"
+        },
+        {
+          "title": "自用、免账号的 iOS 漏洞情报应用 · 个人 iOS 漏洞情报聚合与 CNA 远程通知",
+          "href": "https://www.freebuf.com/articles/sectool/521403.html"
+        },
+        {
+          "title": "12 月末 8 起事件，没有一起靠打补丁能救：非人类身份成 AI 统一失守点",
+          "href": "https://www.freebuf.com/articles/sectool/521177.html"
+        },
+        {
+          "title": "Anthropic拦截多起入侵尝试，与谷歌模型遭窃同期",
+          "href": "https://www.freebuf.com/articles/ai-security/521229.html"
+        },
+        {
+          "title": "FreeBuf早报 | 黑客窃取谷歌Carbon、Hydrogen模型代码；开源监控工具Cacti曝出严重0Day漏洞",
+          "href": "https://www.freebuf.com/news/521159.html"
+        },
+        {
+          "title": "当可信支付链被突破：2026年银企直联AI辅助攻击事件深度分析",
+          "href": "https://www.freebuf.com/articles/ics-articles/521136.html"
+        },
+        {
+          "title": "动手之前先过安检：拆解 DeepMind 给 AI 智能体装上的神经符号安全监督员",
+          "href": "https://www.freebuf.com/news/521084.html"
+        },
+        {
+          "title": "模型之外，先看看跑模型的地基：AI 基础设施凭据、CVE 与容器逃逸配置审计",
+          "href": "https://www.freebuf.com/articles/ai-security/521082.html"
+        }
+      ]
+    },
+    {
+      "name": "少数派",
+      "items": [
+        {
+          "title": "都在劝你「睡大觉」等更强的 AI，年轻人真能躺平吗？",
+          "href": "https://sspai.com/post/121442"
+        },
+        {
+          "title": "社区速递 171｜iPhone Duo、宜家星星灯与派友们的年度使用数据",
+          "href": "https://sspai.com/post/121233"
+        },
+        {
+          "title": "从一个人的创新，到一群人的共创：鸿蒙开发者的 1 亿台新起点",
+          "href": "https://sspai.com/post/121048"
+        },
+        {
+          "title": "具透 | 国行 Apple 智能、iPhone Duo 面部解锁…… iOS 27.3 值得关注的新特性",
+          "href": "https://sspai.com/post/120587"
+        },
+        {
+          "title": "从 iPhone Duo 到触摸屏 Mac，听开发者聊 Apple 游戏体验",
+          "href": "https://sspai.com/post/120661"
+        },
+        {
+          "title": "使用 iPhone Duo 30 天后，我为什么更少使用我的 iPad",
+          "href": "https://sspai.com/post/120623"
+        }
+      ]
+    },
+    {
+      "name": "腾讯新闻",
+      "items": [
+        {
+          "title": "加拿大总理回应美加征汽车关税：毫无正当理由",
+          "href": "https://view.inews.qq.com/a/20270101A05KMZ00"
+        },
+        {
+          "title": "2027年第一天，马斯克重新坐回AI大模型牌桌",
+          "href": "https://view.inews.qq.com/a/20270101A06POC00"
+        },
+        {
+          "title": "泽连斯基签署总统令，解除扎卢日内乌克兰驻英国大使职务",
+          "href": "https://view.inews.qq.com/a/20270101A02CBI00"
+        },
+        {
+          "title": "英国“无烟世代”政策今起生效：2009年后出生者终身禁购烟草",
+          "href": "https://view.inews.qq.com/a/20270101A0DTV000"
+        }
+      ]
+    },
+    {
+      "name": "Github",
+      "items": [
+        {
+          "title": "google /      osv-scanner",
+          "href": "https://github.com/google/osv-scanner"
+        },
+        {
+          "title": "NVIDIA /      SkillEvaluator",
+          "href": "https://github.com/NVIDIA/SkillEvaluator"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+---
+import '@fontsource-variable/manrope'
+import '../style.css'
+import Stats from '../Stats.astro'
+import {getImage} from 'astro:assets'
+import mountain from '../mountain.png'
+import covers from '../covers.png'
+import {posts,categories} from '../posts.js'
+import Search from 'lucide-astro/Search'
+import Sun from 'lucide-astro/Sun'
+import Moon from 'lucide-astro/Moon'
+import Github from 'lucide-astro/Github'
+import ArrowDown from 'lucide-astro/ArrowDown'
+import LayoutGrid from 'lucide-astro/LayoutGrid'
+import List from 'lucide-astro/List'
+import Calendar from 'lucide-astro/CalendarDays'
+import Clock from 'lucide-astro/Clock'
+import X from 'lucide-astro/X'
+import ArrowUp from 'lucide-astro/ArrowUp'
+const hero = await getImage({src:mountain,format:'webp',quality:88})
+const sheet = await getImage({src:covers,format:'webp',quality:85})
+const arts = ['AI产品测试','Linux常见语法','MySQL常见考点']
+const labels = Object.fromEntries(['AI产品测试','Linux常见语法','MySQL常见考点','Redis常见考点','计算机网络考点记忆','LeetCode高频SQL50题考点归纳','Python刷题语法速查AI','AI时代下我是怎么写博客的','代码覆盖率','midscene实战','streamlit实战','测试报告结合AI','实习内容整理'].map((name,i)=>[name,['','','','Redis','TCP / IP','SQL','Python','Markdown','Coverage','Midscene','Streamlit','Allure','Notes'][i]]))
+---
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  {process.env.PUBLISH_SITE!=='true' && <meta name="robots" content="noindex"/>}
+  <title>AlanW Mountain · 测试开发与 AI 探索</title>
+  <script is:inline>if(localStorage.getItem('mountain-theme')==='light')document.documentElement.classList.add('light')</script>
+</head>
+<body>
+<header id="top">
+  <img class="scene" src={hero.src} alt="" fetchpriority="high"/>
+  <nav class="wrap">
+    <a class="brand" href="#top">
+      <svg width="41" height="32" viewBox="0 0 44 32" fill="none" aria-hidden="true">
+        <path d="M1 28 17 3l8 13L32 7l12 21H32l-7-11-7 11H1Z" fill="#afc6ff"/>
+        <path d="M7 28 17 11l4 7-6 10H7Zm19 0 6-12 7 12Z" fill="#283765"/>
+        <path d="m10 14 7-11 7 11-7-3z" fill="white"/>
+      </svg>AlanW
+    </a>
+    <div class="links"><a href="#top">首页</a><a href="#articles">文章</a><a href="/archives/">归档</a><a href="/daily-news/">每日热点</a></div>
+    <div class="tools">
+      <button id="find" aria-label="搜索文章"><Search size={18}/><span>搜索</span><kbd>Ctrl K</kbd></button>
+      <button id="theme" aria-label="切换深浅模式"><Sun size={21}/><Moon size={21}/></button>
+    </div>
+  </nav>
+  <section class="wrap intro">
+    <h1>AlanW Mountain</h1>
+    <p>记录测试开发、AI 探索与工程实践</p>
+    <div class="actions"><a href="#articles">浏览文章 <ArrowDown size={17}/></a><a href="https://github.com/zwzwoody"><Github size={18}/> GitHub</a></div>
+  </section>
+</header>
+<main class="wrap" id="articles">
+  <div class="bar">
+    <h2>最新文章 <small aria-live="polite">{posts.length} 篇</small></h2>
+    <div class="views">
+      <button aria-label="网格视图" aria-pressed="true"><LayoutGrid size={18}/></button>
+      <button aria-label="列表视图" aria-pressed="false"><List size={20}/></button>
+    </div>
+  </div>
+  <div class="filters">{categories.map((cat,i)=><button aria-pressed={i===0?'true':'false'}>{cat}</button>)}</div>
+  <div class="query" hidden><Search size={18}/><input type="search" placeholder="搜索标题、摘要或标签" aria-label="搜索标题、摘要或标签"/><button aria-label="关闭搜索"><X size={19}/></button></div>
+  <div class="cards">
+    {posts.map((post,i)=>{
+      const art=arts.indexOf(post.name)
+      return <a class="card" href={post.url} data-cat={post.category} data-tags={post.tags.join(' ')} style={'--h:'+ [0,0,0,350,228,184,211,263,155,249,346,198,38][i%13]}>
+       <div class="cover">
+        {art>=0 ? <img src={sheet.src} style={'--pos:'+art+';top:'+(-art*100)+'%'} alt=""/> : <strong>{labels[post.name] || post.tags[0] || 'AlanW'}</strong>}
+       </div>
+       <div class="copy">
+        <div class="meta"><span>{categories[post.category]}</span><Calendar size={14}/><time>{post.date}</time></div>
+        <h3>{post.title}</h3><p>{post.description}</p>
+        <div class="tags">{post.tags.slice(0,2).map(tag=><span>#{tag}</span>)}<Clock size={14}/>{post.minutes} 分钟</div>
+       </div>
+      </a>
+    })}
+  </div>
+  <div id="empty" hidden>没有找到匹配的文章。<button>清除筛选</button></div>
+</main>
+<footer class="wrap">AlanW Mountain <Stats/> <a href="#top">返回顶部 <ArrowUp size={16}/></a></footer>
+<script src="../home.js"></script>
+</body></html>
+
+
+

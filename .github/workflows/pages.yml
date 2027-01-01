@@ -1,51 +1,95 @@
-name: Pages
-
+# Collect, build and deploy in one workflow.
+name: Astro Pages
 on:
   push:
-    branches:
-      - main # default branch
+    branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '17 0 * * *' # Asia/Shanghai 08:17
+
+permissions:
+  contents: read
+concurrency:
+  group: astro-pages
+  cancel-in-progress: false
 
 jobs:
-  build:
+  news:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          # If your repository depends on submodule, please see: https://github.com/actions/checkout
-          submodules: recursive
-      - name: Use Node.js 24.12.0
-        uses: actions/setup-node@v4
+          repository: zwzwoody/trendradar
+          ref: 6a11ae0c5427f704c3a25d92d49b1ce23da7b4af
+          persist-credentials: false
+      - uses: actions/setup-python@v5
         with:
-          # Examples: 20, 18.19, >=16.20.2, lts/Iron, lts/Hydrogen, *, latest, current, node
-          # Ref: https://github.com/actions/setup-node#supported-version-syntax
-          node-version: "20"
-      - name: Cache NPM dependencies
-        uses: actions/cache@v4
+          python-version: '3.10'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - name: Collect today's report in a clean runner
+        env:
+          TZ: Asia/Shanghai
+          STORAGE_BACKEND: local
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import yaml
+          path = Path('config/config.yaml')
+          config = yaml.safe_load(path.read_text(encoding='utf8'))
+          config['notification']['enabled'] = False
+          config['ai_analysis']['enabled'] = False
+          config['ai_translation']['enabled'] = False
+          path.write_text(yaml.safe_dump(config, allow_unicode=True), encoding='utf8')
+          Path('output/html/latest/daily.html').unlink(missing_ok=True)
+          PY
+          python -m trendradar
+          test -s output/html/latest/daily.html
+      - uses: actions/upload-artifact@v4
         with:
-          path: node_modules
-          key: ${{ runner.OS }}-npm-cache
-          restore-keys: |
-            ${{ runner.OS }}-npm-cache
-      - name: Install Dependencies
-        run: npm install
-      - name: Build
-        run: npm run build
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
+          name: daily-report
+          path: output/html/latest/daily.html
+          if-no-files-found: error
+          retention-days: 1
+  build:
+    needs: news
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
         with:
-          path: ./public
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: daily-report
+          path: report
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci
+      - name: Build and check internal links
+        env:
+          PUBLISH_SITE: 'true'
+          TRENDRADAR_REPORT: report/daily.html
+        run: |
+          export TRENDRADAR_DATE="$(TZ=Asia/Shanghai date +%F)"
+          npm test
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
   deploy:
+    if: github.ref == 'refs/heads/main'
     needs: build
     permissions:
       pages: write
       id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.publish.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
+      - id: publish
         uses: actions/deploy-pages@v4

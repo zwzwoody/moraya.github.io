@@ -1,0 +1,78 @@
+---
+import Page from '../Page.astro'
+import Stats from '../Stats.astro'
+import { posts, categories } from '../posts.js'
+import {tagSlug} from '../catalog.js'
+import { createMarkdownProcessor } from '@astrojs/markdown-remark'
+export function getStaticPaths(){
+  return posts.map(post=>({params:{slug:post.slug},props:{post}}))
+}
+const {post}=Astro.props
+const processor=await createMarkdownProcessor({syntaxHighlight:'shiki'})
+const {code,metadata}=await processor.render(post.markdown)
+const headings=metadata.headings.filter(h=>h.depth<=2)
+const related=posts.filter(p=>p.slug!==post.slug).map(p=>({
+  post:p,score:Number(p.category===post.category)+p.tags.filter(tag=>post.tags.includes(tag)).length
+})).filter(p=>p.score).sort((a,b)=>b.score-a.score).slice(0,3)
+---
+<Page title={post.title}>
+  <div id="progress"></div>
+  <main class="wrap">
+    <article>
+      <div class="info"><a href={'/categories/'+categories[post.category]+'/'}>{categories[post.category]}</a>　 ·　{post.date}　 ·　约 {post.minutes} 分钟</div>
+      <h1>{post.title}</h1>
+      <Stats article/>
+      <div class="body" set:html={code}/>
+      <div class="topics">{post.tags.map(tag=><a href={'/tags/'+tagSlug(tag)+'/'}>#{tag}</a>)}</div>
+      {!!related.length && <section class="related"><b>相关阅读</b>{related.map(({post:p})=><a href={p.url}>{p.title}</a>)}</section>}
+      <a href="/archives/">← 查看文章归档</a>
+    </article>
+    {headings.length>0 && <aside><b>本文目录</b>
+      {headings.map(h=><a href={'#'+h.slug}>{h.text}</a>)}
+    </aside>}
+  </main>
+</Page>
+<script>
+  document.querySelectorAll('.body pre').forEach(pre=>{
+    const button=document.createElement('button')
+    button.className='copy-code'
+    button.textContent='复制代码'
+    button.onclick=async()=>{
+      try{
+        await navigator.clipboard.writeText(pre.textContent || '')
+        button.textContent='已复制'
+      }catch{button.textContent='请手动复制'}
+      setTimeout(()=>button.textContent='复制代码',1800)
+    }
+    pre.before(button)
+  })
+  const progress=document.querySelector<HTMLElement>('#progress')
+  function update(){
+    progress.style.width=100*scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)+'%'
+  }
+  update()
+  addEventListener('scroll',update,{passive:true})
+</script>
+<style>
+#progress{position:fixed;top:0;height:3px;background:var(--accent)}
+main{display:flex;align-items:flex-start;justify-content:center;gap:5%;padding-top:56px}
+article{width:min(100%,780px);min-width:0;overflow-wrap:anywhere}
+.info,article a,.body :global(a){color:var(--accent)}
+.topics{display:flex;gap:14px;flex-wrap:wrap;border-top:1px solid var(--edge);padding:24px 0}
+.related{display:grid;gap:14px;padding:22px;background:var(--panel);border-radius:15px;margin-bottom:24px}
+.body :global(.copy-code){margin-left:auto;color:var(--accent);font-size:14px}
+h1{font-size:clamp(29px,4vw,44px);letter-spacing:-.02em;line-height:1.4;margin:14px 0 34px}
+.body{font-size:17px;line-height:1.95}
+.body :global(p){margin:1em 0}
+.body :global(img){max-width:100%;height:auto;border-radius:10px}
+.body :global(pre),.body :global(table){display:block;overflow:auto;background:var(--panel);border-radius:10px;padding:16px;font-size:15px;line-height:1.65}
+.body :global(table){border-collapse:collapse}
+.body :global(th),.body :global(td){border:1px solid var(--edge);padding:8px;min-width:105px}
+.body :global(blockquote){color:var(--muted);margin:1em 0;padding-left:16px;border-left:3px solid var(--accent)}
+.body :global(h2),.body :global(h1){display:block;font-size:1.45em;line-height:1.45;margin:2em 0 .7em;scroll-margin-top:24px}
+.body :global(h3){margin-top:1.8em}
+aside{position:sticky;top:35px;width:245px;flex-shrink:0;max-height:85vh;overflow:auto;border-left:1px solid var(--edge);padding-left:22px}
+aside a{display:block;color:var(--muted);margin:15px 0;font-size:14px;line-height:1.6}
+aside a:hover{color:var(--accent)}
+@media(max-width:920px){aside{display:none}main{padding-top:30px}}
+</style>

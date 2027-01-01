@@ -1,17 +1,16 @@
 .DS_Store
 Thumbs.db
-db.json
 *.log
 node_modules/
-public/
+dist/
+.astro/
 .deploy*/
-_multiconfig.yml
 .cursor
 /page-tmp
 nul
-
-# Temporary files from workflows
-news-temp.html
 *.tmp
 *.temp
-fix_*.py
+.env
+.env.*
+/report/
+/.trend-test/

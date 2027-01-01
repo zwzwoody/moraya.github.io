@@ -1,11 +1,11 @@
 ---
 name: publish-post
-description: 发布 Hexo 博客文章。用于整理图片资源、添加 front matter、推送到 GitHub。
+description: 发布 Astro 博客文章。用于整理图片资源、添加 front matter、推送到 GitHub。
 ---
 
 # Publish Post
 
-帮助用户发布 Hexo 博客文章，自动完成图片整理、格式转换和 Git 推送。
+帮助用户发布 Astro 博客文章，自动完成图片整理、格式转换和 Git 推送。
 
 ## 快速开始
 
@@ -34,20 +34,20 @@ description: 发布 Hexo 博客文章。用于整理图片资源、添加 front 
 ### 第三步：输入文章标签
 
 提示用户输入标签（逗号分隔），自动格式化为 YAML 数组：
-- 输入：`技术,前端,Hexo`
+- 输入：`技术,前端,Astro`
 - 输出：
   ```yaml
   tags:
     - 技术
     - 前端
-    - Hexo
+    - Astro
   ```
 
 ### 第四步：备份原文件
 
 调用 backup-post skill 备份原文件到 `page-tmp/<文件名>/`：
 - 备份 .md 文件
-- 解析并备份 md 文件中引用的图片（支持 Markdown、HTML、asset_img 格式）
+- 解析并备份 md 文件中引用的图片（支持 Markdown、HTML、相对路径 PNG 格式）
 - 备份同名资源文件夹（如果存在）
 
 ### 第五步：执行处理脚本
@@ -56,14 +56,14 @@ description: 发布 Hexo 博客文章。用于整理图片资源、添加 front 
 
 2. **创建资源文件夹**：
    - 在 `source/_posts/` 下创建与文章同名的文件夹
-   - 用于存放 Hexo 资源图片
+   - 用于存放 Astro 资源图片
 
 3. **处理图片**：
-   - 匹配 Markdown 图片：`![alt](path)` → `{% asset_img fileName %}`
-   - 匹配 HTML 图片：`<img src="path">` → `{% asset_img fileName %}`
-   - 跳过：外部链接、已处理图片、asset_img 格式
+   - 匹配 Markdown 图片：`![alt](path)` → `![alt](./fileName.png)`
+   - 匹配 HTML 图片：`<img src="path">` → `![alt](./fileName.png)`
+   - 跳过：外部链接、已处理图片、相对路径 PNG 格式
    - 复制图片到资源文件夹
-   - 删除原始图片文件
+   - 保留原始图片文件
 
 4. **添加 front matter**：
    - 如果文章**没有 front matter**，会自动添加 `title`、`date`、`tags` 字段
@@ -100,7 +100,7 @@ git push
 执行 publish-post.js 脚本
     ├── 创建资源文件夹
     ├── 处理图片（Markdown + HTML）
-    ├── 更新为 asset_img 格式
+    ├── 更新为 相对路径 PNG 格式
     ├── 添加/保留 front matter
     └── 保存文件
     ↓
@@ -180,7 +180,7 @@ page-tmp/
 
 **图片未处理**：
 - 检查图片是否为外部链接（http://、/ 开头）
-- 检查是否已是 `{% asset_img %}` 格式
+- 检查是否已是 `![alt](./fileName.png)` 格式
 - 确认图片文件实际存在
 
 **Git 推送失败**：
@@ -192,4 +192,4 @@ page-tmp/
 
 - Node.js（用于运行脚本）
 - Git（用于版本控制）
-- Hexo 项目结构（`source/_posts/` 目录）
+- Astro 项目结构（`source/_posts/` 目录）

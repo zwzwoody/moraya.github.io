@@ -1,11 +1,11 @@
 ---
 name: preview
-description: 预览 Hexo 博客网站。运行 hexo clean、generate、server 命令启动本地服务器。
+description: 预览 Astro 博客网站。运行 npm run dev启动本地服务器。
 ---
 
 # Preview
 
-帮助用户启动 Hexo 本地服务器，预览博客网站效果。
+帮助用户启动 Astro 本地服务器，预览博客网站效果。
 
 ## 快速开始
 
@@ -46,15 +46,13 @@ description: 预览 Hexo 博客网站。运行 hexo clean、generate、server �
 
 执行以下命令启动本地预览：
 
-1. **hexo clean** - 清理缓存文件
-2. **hexo generate** - 生成静态文件
-3. **hexo server** - 启动本地服务器
+运行 `npm run dev`。预览构建产物时先运行 `npm test`，再运行 `npm run preview`。
 
-默认访问地址：http://localhost:4000
+默认访问地址：http://localhost:4321
 
 ## 选项
 
-- `-p` 或 `--port`: 指定端口号，默认 4000
+- `-p` 或 `--port`: 指定端口号，默认 4321
 - `-i` 或 `--ip`: 指定 IP 地址，默认 localhost
 - `-s` 或 `--skip-render`: 跳过渲染
 
@@ -77,7 +75,7 @@ description: 预览 Hexo 博客网站。运行 hexo clean、generate、server �
 检测到文章: source/_posts/my-post.md
 缺失字段: tags, description
 
-请输入 tags（逗号分隔）: AI, Hexo, 写作
+请输入 tags（逗号分隔）: AI, Astro, 写作
 请输入 description: 分享我如何使用 AI workflow 提升博客写作效率
 
 ✅ Front Matter 已补全
@@ -90,12 +88,12 @@ description: 预览 Hexo 博客网站。运行 hexo clean、generate、server �
 
 1. 元信息检查结果（完整/缺失项）
 2. 若有缺失，显示已补全字段
-3. 预览地址（默认 `http://localhost:4000`）
+3. 预览地址（默认 `http://localhost:4321`）
 4. 停止方式（`Ctrl + C`）
 
 ## 注意事项
 
-- 确保已安装 Hexo：`npm install -g hexo`
+- 先使用 Node.js 22 执行 `npm ci`
 - 确保项目依赖已安装：`npm install`
 - 按 `Ctrl + C` 停止服务器
 - 如果用户不希望修改文章元信息，需先确认是否跳过检查再继续预览

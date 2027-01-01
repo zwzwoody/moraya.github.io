@@ -1,18 +1,18 @@
 /**
- * Hexo 博客文章发布脚本
+ * Astro 博客文章发布脚本
  *
  * 功能：
  * 0. 备份功能已移至 backup-post skill
  * 1. 创建与文章同名的资源文件夹
- * 2. 将文章中的图片移动到该文件夹
- * 3. 更新图片路径为 Hexo 格式
+ * 2. 将文章中的图片复制到该文件夹
+ * 3. 更新图片路径为 Astro 格式
  * 4. 添加 front matter（标题、日期、标签）
  */
 
 const fs = require('fs');
 const path = require('path');
 
-// 获取当前时间（Hexo 格式：2026-02-12 16:30:00）
+// 获取当前时间（Astro 格式：2026-02-12 16:30:00）
 function getCurrentDate() {
   const now = new Date();
   const year = now.getFullYear();
@@ -62,7 +62,7 @@ if (!fs.existsSync(fullPath)) {
 // 获取文件名和目录
 const postDir = path.dirname(fullPath);
 const postName = path.basename(fullPath, '.md');
-const assetDirName = postName; // Hexo 格式：与文章同名（不带 .md）
+const assetDirName = postName; // Astro 格式：与文章同名（不带 .md）
 const assetDirPath = path.join(postDir, assetDirName);
 
 // ========== 备份步骤（调用 backup-post） ==========
@@ -82,86 +82,24 @@ let content = fs.readFileSync(fullPath, 'utf-8');
 const markdownImgRegex = /!\[([^\]]*)\]\(([^)]+)\)/g;
 // 匹配 HTML 图片: <img src="path" ...>
 const htmlImgRegex = /<img[^>]+src=["']([^"']+)["'][^>]*>/gi;
-// 匹配已有的 asset_img 标签（避免重复处理）
-const assetImgRegex = /{%\s*asset_img\s+([^%}]+)%}/g;
-
-// 跟踪已处理的图片
 const processedImages = new Set();
-
-// 处理 Markdown 图片 - 转换为 Hexo asset_img 格式
-content = content.replace(markdownImgRegex, (match, alt, imgPath) => {
-  // 跳过已经处理过的或外部链接
-  if (imgPath.startsWith('http') || imgPath.startsWith('/')) {
-    return match;
-  }
-
-  // 跳过已经是 asset_img 格式的图片
-  if (imgPath.startsWith('{%')) {
-    return match;
-  }
-
-  // 获取图片文件名
+function localImage(match, alt, imgPath) {
+  if (!/\.png$/.test(imgPath) || /^(?:https?:|\/|data:)/i.test(imgPath)) return match;
   const fileName = path.basename(imgPath);
-
-  // 获取原始图片的绝对路径
-  const originalPath = path.resolve(postDir, imgPath);
-
-  if (!fs.existsSync(originalPath)) {
-    console.warn(`警告: 图片不存在 ${originalPath}`);
-    // 返回转换后的格式，即使图片不存在
-    return `{% asset_img ${fileName} %}`;
+  const source = path.resolve(postDir, imgPath);
+  const target = path.resolve(assetDirPath, fileName);
+  if (fs.existsSync(source) && source !== target) {
+    if (fs.existsSync(target) && !fs.readFileSync(source).equals(fs.readFileSync(target))) {
+      throw new Error('同名配图内容不一致: ' + fileName);
+    }
+    fs.copyFileSync(source, target);
+    processedImages.add(source);
   }
-
-  // 避免重复处理
-  if (processedImages.has(originalPath)) {
-    return `{% asset_img ${fileName} %}`;
-  }
-  processedImages.add(originalPath);
-
-  // 复制图片到资源目录
-  const destPath = path.join(assetDirPath, fileName);
-
-  fs.copyFileSync(originalPath, destPath);
-  console.log(`复制图片: ${fileName} -> ${assetDirName}/`);
-
-  // 返回 Hexo asset_img 格式
-  return `{% asset_img ${fileName} %}`;
-});
-
-// 处理 HTML 格式的图片 - 同样转换为 asset_img 格式
-content = content.replace(htmlImgRegex, (match, imgPath) => {
-  // 跳过已经处理过的或外部链接
-  if (imgPath.startsWith('http') || imgPath.startsWith('/')) {
-    return match;
-  }
-
-  // 获取图片文件名
-  const fileName = path.basename(imgPath);
-
-  // 获取原始图片的绝对路径
-  const originalPath = path.resolve(postDir, imgPath);
-
-  if (!fs.existsSync(originalPath)) {
-    console.warn(`警告: 图片不存在 ${originalPath}`);
-    // 返回转换后的格式，即使图片不存在
-    return `{% asset_img ${fileName} %}`;
-  }
-
-  // 避免重复处理
-  if (processedImages.has(originalPath)) {
-    return `{% asset_img ${fileName} %}`;
-  }
-  processedImages.add(originalPath);
-
-  // 复制图片到资源目录
-  const destPath = path.join(assetDirPath, fileName);
-
-  fs.copyFileSync(originalPath, destPath);
-  console.log(`复制图片: ${fileName} -> ${assetDirName}/`);
-
-  // 返回 Hexo asset_img 格式（替换整个 img 标签）
-  return `{% asset_img ${fileName} %}`;
-});
+  if (!fs.existsSync(target)) throw new Error('缺少配图: ' + fileName);
+  return '![' + alt + '](./' + fileName + ')';
+}
+content = content.replace(markdownImgRegex, localImage);
+content = content.replace(htmlImgRegex, (match, imgPath) => localImage(match, '', imgPath));
 
 // 处理 front matter：已有则完全保留，没有才新增
 const frontMatterRegex = /^---\s*\n[\s\S]*?\n---\s*\n/;
@@ -188,18 +126,6 @@ if (frontMatterRegex.test(content)) {
 // 保存修改后的文章
 fs.writeFileSync(fullPath, content, 'utf-8');
 console.log(`\n文章已更新: ${fullPath}`);
-
-// 删除已移动到资源目录的原始图片文件
-processedImages.forEach(imgPath => {
-  try {
-    if (fs.existsSync(imgPath)) {
-      fs.unlinkSync(imgPath);
-      console.log(`删除原始图片: ${path.basename(imgPath)}`);
-    }
-  } catch (err) {
-    console.warn(`无法删除 ${imgPath}: ${err.message}`);
-  }
-});
 
 console.log('\n✅ 处理完成！');
 console.log(`文章: ${fullPath}`);

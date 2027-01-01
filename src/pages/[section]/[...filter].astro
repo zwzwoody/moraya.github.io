@@ -1,0 +1,84 @@
+---
+import Page from '../../Page.astro'
+import {routes,sections} from '../../catalog.js'
+import {categories} from '../../posts.js'
+import Arrow from 'lucide-astro/ArrowUpRight'
+import Search from 'lucide-astro/Search'
+import {getImage} from 'astro:assets'
+import mountain from '../../mountain.png'
+export const getStaticPaths = routes
+const {section,filter,label,items,options}=Astro.props
+const active=section==='page'?'archives':section
+const months=[...new Set(items.map(p=>p.date.slice(0,7)))]
+const hero=await getImage({src:mountain,format:'webp',quality:88})
+---
+<Page title={'文章归档 · '+label}>
+<main class="wrap">
+  <section class="banner" style={{backgroundImage:'linear-gradient(90deg,#081431ef,transparent),url('+hero.src+')'}}>
+    <h1>文章归档</h1>
+    <p>{filter ? label : '按'+sections[active]+'浏览'}　 ·　{items.length} 篇文章</p>
+  </section>
+  <div class="bar">
+    <div class="tabs">{Object.entries(sections).map(([key,title])=><a href={'/'+key+'/'} aria-current={key===active?'page':undefined}>{title}</a>)}</div>
+    <label><Search size={17}/><input type="search" placeholder="在当前范围内搜索" aria-label="搜索归档"/></label>
+  </div>
+  <div class="options">
+    <a href={'/'+active+'/'} aria-current={!filter?'page':undefined}>全部</a>
+    {options?.map(o=><a href={'/'+active+'/'+o.path+'/'} aria-current={filter===o.path?'page':undefined}>{o.label} <span>{o.items.length}</span></a>)}
+  </div>
+  {months.map(month=><section class="month">
+    <h2><a href={'/archives/'+month.replace('-','/')+'/'}>{month.replace('-',' 年 ')} 月</a><small></small></h2>
+    {items.filter(p=>p.date.startsWith(month)).map(p=>
+      <a class="entry" href={p.url} data-tags={p.tags.join(' ')}>
+        <time datetime={p.date}>{p.date.slice(5)}</time>
+        <strong>{p.title}</strong><span>{categories[p.category]}</span><Arrow size={17}/>
+      </a>
+    )}
+  </section>)}
+  <div id="empty" hidden>当前范围内没有匹配的文章。<button>清除搜索</button></div>
+</main>
+</Page>
+<script>
+  const search=document.querySelector('input')
+  function update(){
+    const term=search.value.trim().toLowerCase()
+    let total=0
+    document.querySelectorAll<HTMLElement>('.month').forEach(month=>{
+      let count=0
+      month.querySelectorAll<HTMLElement>('.entry').forEach(entry=>{
+        entry.hidden=!(entry.textContent+' '+entry.dataset.tags).toLowerCase().includes(term)
+        if(!entry.hidden) count++
+      })
+      month.hidden=count===0
+      month.querySelector('small').textContent=count+' 篇'
+      total+=count
+    })
+    document.querySelector<HTMLElement>('#empty').hidden=total!==0
+  }
+  search.oninput=update
+  document.querySelector<HTMLButtonElement>('#empty button').onclick=()=>{search.value='';update();search.focus()}
+  update()
+</script>
+<style>
+.banner{background-size:cover;background-position:center 41%;padding:42px 4%;border-radius:20px;color:white}
+h1{font-size:38px;letter-spacing:1px;margin-bottom:14px}
+.bar{margin:32px 0 20px;flex-wrap:wrap}
+.tabs,.options,label{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tabs{gap:26px;font-size:19px;font-weight:700}
+.tabs a{padding:10px 0;border-bottom:2px solid transparent}
+.tabs [aria-current]{border-color:var(--accent);color:var(--accent)}
+label,.options a{border:1px solid var(--edge);background:var(--panel);padding:9px 15px;border-radius:12px;color:var(--muted);font-size:14px}
+label:focus-within,.options a:hover{border-color:var(--accent)}
+.options a{border-radius:24px}
+.options [aria-current]{background:var(--accent);color:var(--bg)}
+.options span{margin-left:6px;font-size:12px}
+.month{position:relative;border-left:1px solid var(--edge);padding:0 0 28px 28px;margin-left:7px}
+.options{margin-bottom:36px}
+h2{font-size:22px;padding-bottom:10px}
+h2:before{content:'';position:absolute;left:-6px;width:11px;height:11px;background:var(--accent);border-radius:50%;box-shadow:0 0 0 5px var(--tint)}
+.entry{display:grid;grid-template-columns:60px 1fr auto 20px;align-items:center;gap:20px;padding:18px 0;border-bottom:1px solid var(--edge);line-height:1.65;transition:color .2s}
+.entry:hover,h2 a:hover{color:var(--accent)}
+time,.entry span{font-size:14px;color:var(--muted)}
+.entry span{color:var(--accent);font-size:13px}
+@media(max-width:700px){label{width:100%}.entry{grid-template-columns:42px 1fr;gap:10px}.entry span,.entry :global(svg){display:none}.month{padding-left:18px}.banner{padding:28px 18px}h1{font-size:30px}}
+</style>

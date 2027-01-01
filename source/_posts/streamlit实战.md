@@ -13,9 +13,9 @@ categories:
 
 效果如下：
 
-{% asset_img 1771307370643.png %}
+![streamlit实战 配图](./1771307370643.png)
 
-{% asset_img 1771307380918.png %}
+![streamlit实战 配图](./1771307380918.png)
 
 ---
 
